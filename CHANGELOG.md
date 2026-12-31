@@ -2,6 +2,11 @@
 
 All notable changes to Cauldron Recipes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). While the version is 0.x, a minor version may change how the mod behaves and says how here.
 
+## [Unreleased]
+
+- The install guide and `scripts/dev-install.lua` use UE4SS's `Mods` folder (`ue4ss\Mods`), where AF Mod Loader looks from the version after 0.1.4. The mod still loads from `<game>\mods`.
+- If UE4SS starts the mod by itself (an `enabled.txt` or a line in `mods.txt`), it now says in the log what to delete instead of failing with a Lua error.
+
 ## [0.1.4] - 2026-10-24
 
 - A **Recipes** side tab on the cauldron panel (Normal and Advanced): a search box over the product and ingredient names, and the recipes for that cauldron as the V menu shows them (favorites, then discovered, then the other recipes of the unlocked products, with no recipe twice), the first 40 at a time. While the recipe index is still being built the tab shows what is found so far and the progress. Each row shows the product, its name, the ingredients and a **Use** mark.

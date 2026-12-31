@@ -11,9 +11,10 @@ Run it from the repository root, with the game closed.
                C:\Program Files (x86)\Steam\steamapps\common\Alchemy Factory
   --force      Replace the mod folder even if mod.json there has a different id (it is never replaced otherwise)
 
-It replaces <game>\mods\af-cauldron-recipes with the contents of mod\. AF Mod Loader and AF Mod Loader API must
-already be installed (the scripts/dev-install.lua of those repositories do that). It does not touch any other mod,
-and it does not touch the recipe records in <game>\mods\.data.]]
+It replaces <game>\AlchemyFactory\Binaries\Win64\ue4ss\Mods\af-cauldron-recipes with the contents of mod\, and removes
+the copy an older dev install left in <game>\mods. AF Mod Loader (newer than 0.1.4: older ones do not look in
+ue4ss\Mods) and AF Mod Loader API must already be installed (the scripts/dev-install.lua of those repositories do
+that). It does not touch any other mod, and it does not touch the recipe records in ue4ss\Mods\.data.]]
 
 local STEAM_DEFAULT = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Alchemy Factory"
 local GAME_EXES = { "AlchemyFactory-Win64-Shipping.exe", "AlchemyFactory.exe" }
@@ -87,26 +88,35 @@ for _, exe in ipairs(GAME_EXES) do
   end
 end
 
-local modsDir = gameDir .. "\\mods"
-assert(modsDir:lower():sub(-5) == "\\mods", "the mod must go inside the game's mods folder")
-if not dirExists(modsDir) then
-  fail(modsDir .. " does not exist. Install AF Mod Loader first (scripts/dev-install.lua in af-modloader)")
+local modsDir = gameDir .. "\\AlchemyFactory\\Binaries\\Win64\\ue4ss\\Mods"
+local oldModsDir = gameDir .. "\\mods" -- where AF Mod Loader 0.1.4 and earlier looked for mods
+if not dirExists(modsDir .. "\\AFModLoader") then
+  fail("AF Mod Loader is not installed in " .. modsDir .. ". Install it first (af-modloader: scripts/dev-install.lua)")
 end
-if not dirExists(modsDir .. "\\" .. API_FOLDER) then
-  fail(modsDir .. "\\" .. API_FOLDER .. " does not exist. Install AF Mod Loader API first (af-modloader-api)")
+if not dirExists(modsDir .. "\\" .. API_FOLDER) and not dirExists(oldModsDir .. "\\" .. API_FOLDER) then
+  fail(API_FOLDER .. " is not in " .. modsDir .. ". Install it first (af-modloader-api: scripts/dev-install.lua)")
 end
 
 local target = modsDir .. "\\" .. MOD_FOLDER
-if dirExists(target) then
-  local manifest = readFile(target .. "\\mod.json")
-  local id = manifest and manifest:match('"id"%s*:%s*"([^"]+)"')
-  if id ~= MOD_ID and not force then
-    fail(target .. " is not the " .. MOD_ID .. " mod (its mod.json id is " .. tostring(id) .. "), so it was left alone")
+local installed = {}
+for _, folder in ipairs({ target, oldModsDir .. "\\" .. MOD_FOLDER }) do
+  if dirExists(folder) then
+    local manifest = readFile(folder .. "\\mod.json")
+    local id = manifest and manifest:match('"id"%s*:%s*"([^"]+)"')
+    if id ~= MOD_ID and not force then
+      fail(
+        folder .. " is not the " .. MOD_ID .. " mod (its mod.json id is " .. tostring(id) .. "), so it was left alone"
+      )
+    end
+    installed[#installed + 1] = folder
   end
-  say("Removing " .. target)
-  run('rmdir /S /Q "' .. target .. '"', "removing " .. MOD_FOLDER)
-  if dirExists(target) then
-    fail("could not remove " .. target .. " (is a file in it open?)")
+end
+-- Both are checked before either is removed.
+for _, folder in ipairs(installed) do
+  say("Removing " .. folder)
+  run('rmdir /S /Q "' .. folder .. '"', "removing " .. MOD_FOLDER)
+  if dirExists(folder) then
+    fail("could not remove " .. folder .. " (is a file in it open?)")
   end
 end
 

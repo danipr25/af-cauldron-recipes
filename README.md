@@ -11,9 +11,11 @@ Unofficial fan project. Alchemy Factory belongs to its developers. Status: versi
 1. Install AF Mod Loader and AF Mod Loader API.
 2. Close the game.
 3. Download `af-cauldron-recipes-<version>.zip` from [Releases](https://github.com/danipr25/af-cauldron-recipes/releases).
-4. Extract it into `<game>\mods`, so you get `<game>\mods\af-cauldron-recipes\mod.json`.
+4. Extract it into UE4SS's `Mods` folder, `<game>\AlchemyFactory\Binaries\Win64\ue4ss\Mods` (the installer's **Open Mods folder** button opens it), so you get `ue4ss\Mods\af-cauldron-recipes\mod.json`. Do not add an `enabled.txt`: AF Mod Loader starts the mod.
 
-To update, delete the old `<game>\mods\af-cauldron-recipes` folder first, then extract the new zip. Your discovered recipes are kept in `<game>\mods\.data` and stay.
+AF Mod Loader 0.1.4 and older only look in `<game>\mods`: update it first.
+
+To update, delete the old `af-cauldron-recipes` folder first (in `ue4ss\Mods`, or in `<game>\mods` if you installed it there), then extract the new zip. Your discovered recipes are kept in `ue4ss\Mods\.data` and stay.
 
 Every release lists the SHA-256 of its files in `SHA256SUMS.txt`, and GitHub Actions builds the files and attests them. To check a download, run `Get-FileHash -Algorithm SHA256 <file>` and compare, or use the [GitHub CLI](https://cli.github.com/):
 
@@ -59,7 +61,7 @@ The first world you load after starting the game indexes every recipe in the bac
 | `recipes.safe-lock <item>` | Hides an item's recipes except the discovered ones. |
 | `recipes.status` | Shows counts and the index progress. |
 
-**What it touches.** It writes one file per world, `<game>\mods\.data\af-cauldron-recipes-<world>.json`, with the discovered recipes, your favorites and what you unlocked or locked. From 0.1.3 the file is version 2: Cauldron Recipes 0.1.2 or earlier opening it treats it as written by a newer mod, does not write to it and tracks nothing, so your favorites are not lost, but nothing is saved until you update again. If the record of a world cannot be saved, the tab says so and shows no stars. It never writes to your save file, changes no game data and uses no network.
+**What it touches.** It writes one file per world, `ue4ss\Mods\.data\af-cauldron-recipes-<world>.json`, with the discovered recipes, your favorites and what you unlocked or locked. From 0.1.3 the file is version 2: Cauldron Recipes 0.1.2 or earlier opening it treats it as written by a newer mod, does not write to it and tracks nothing, so your favorites are not lost, but nothing is saved until you update again. If the record of a world cannot be saved, the tab says so and shows no stars. It never writes to your save file, changes no game data and uses no network.
 
 **What it changes in the game.** Only when you click **Use** in the cauldron panel, the mod sets the filters of that one cauldron's slots, through the game's own call (`NetCommandSetFilterName`, the one the game makes when you pick a filter), so the game saves them as usual. It never does this on its own and never on several cauldrons. Filters that already match the recipe are left as they are; the others are cleared and set. There is no confirmation. Items in the cauldron go back to your inventory when the filters change, and what does not fit drops on the ground (seen in a normal save, 2026-10-24). In a save played in creative mode they may vanish. Whether a slot whose filter stays keeps its items has not been checked, so empty the cauldron first if that matters. Clicking **Use** on the recipe already set changes nothing.
 
@@ -70,7 +72,7 @@ Needs Lua 5.4, StyLua 2.5.2 and Luacheck 1.2.0 on the PATH (how to install them 
 | Command | What it does |
 |---|---|
 | `lua scripts/check.lua` | Formatting, lint and tests. `--fix` applies the formatting. |
-| `lua scripts/dev-install.lua` | Copies `mod` into `<game>\mods\af-cauldron-recipes`. The game must be closed. |
+| `lua scripts/dev-install.lua` | Copies `mod` into `ue4ss\Mods\af-cauldron-recipes`. The game must be closed. |
 
 The game folder defaults to the Steam one. Pass another as the first argument or set `AF_GAME_DIR`.
 
