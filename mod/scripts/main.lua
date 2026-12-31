@@ -1,6 +1,16 @@
 -- Cauldron Recipes: entrypoint. Adds the Recipes tab to the V menu (item catalog), a Cauldron section to its item
 -- sheet and the recipes.* console commands, using only the public calls of the AF Mod Loader API. See the README for
 -- what it changes.
+
+-- Without AF, UE4SS started this file on its own (enabled.txt or mods.txt) and nothing here can work.
+if not AF then
+  print(
+    "[Cauldron Recipes] UE4SS started this mod by itself, so this copy does nothing. AF Mod Loader starts it: delete "
+      .. "enabled.txt from the mod's folder, and its line in ue4ss\\Mods\\mods.txt if there is one.\n"
+  )
+  return
+end
+
 local api = AF.require("af-modloader-api").use(AF)
 local apply = require("apply")
 local catalog = require("catalog")
