@@ -22,7 +22,7 @@ local sheet = require("sheet")
 local store = require("store")
 local uiPage = require("ui_page")
 
-local VERSION = "0.1.4"
+local VERSION = "0.1.5"
 
 -- The real file functions for the store (Lua's io and os, as the loader documents for AF.dataDir).
 local files = {
